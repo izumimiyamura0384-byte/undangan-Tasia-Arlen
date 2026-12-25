@@ -1,0 +1,10 @@
+ASET FOTO DAN MUSIK
+Ilustrasi sementara yang saat ini digunakan:
+- couple-cover.svg   - opening, bertransisi hitam-putih ke warna
+- couple-cartoon.svg - ilustrasi pasangan pada halaman WITH LOVE
+- bride.svg          - placeholder foto Adeta Natasia
+- groom.svg          - placeholder foto Arlen Hasan
+- closing.svg        - background bagian penutup
+
+Foto asli dapat menggantikan placeholder; sesuaikan path aset di style.css.
+Tambahkan music.mp3 yang Anda miliki atau berhak gunakan. Musik mulai dari detik 00:28 setelah tamu menekan "Buka Undangan".

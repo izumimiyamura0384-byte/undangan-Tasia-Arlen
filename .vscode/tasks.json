@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Buka Undangan di Edge",
+            "type": "process",
+            "command": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+            "args": [
+                "--new-window",
+                "${workspaceFolder}\\undangan_tasia_arlen\\index.html"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "never",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Buka Undangan di Chrome",
+            "type": "process",
+            "command": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+            "args": [
+                "--new-window",
+                "--no-first-run",
+                "--user-data-dir=${env:TEMP}\\tasia-arlen-chrome-preview",
+                "${workspaceFolder}\\undangan_tasia_arlen\\index.html"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "never",
+                "panel": "dedicated"
+            }
+        }
+    ]
+}

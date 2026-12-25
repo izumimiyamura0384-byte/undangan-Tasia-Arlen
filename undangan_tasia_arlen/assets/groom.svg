@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fa4c4"/><stop offset="1" stop-color="#243b5c"/></linearGradient></defs>
+  <rect width="600" height="760" fill="url(#g)"/>
+  <circle cx="300" cy="270" r="150" fill="#14243e"/>
+  <path d="M105 760c20-250 155-330 195-330s175 80 195 330" fill="#e9eef5"/>
+  <path d="M300 430v330M230 570c45 30 95 30 140 0" fill="none" stroke="#c8ad78" stroke-width="8"/>
+  <text x="300" y="715" fill="#14243e" font-family="Georgia,serif" font-size="34" text-anchor="middle" letter-spacing="10">THE GROOM</text>
+</svg>

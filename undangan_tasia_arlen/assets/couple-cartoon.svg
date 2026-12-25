@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700">
+  <rect width="900" height="700" rx="30" fill="#edf2f7"/>
+  <circle cx="450" cy="310" r="230" fill="#dce5ef"/>
+  <circle cx="370" cy="300" r="92" fill="#243b5c"/>
+  <circle cx="530" cy="300" r="92" fill="#243b5c"/>
+  <path d="M260 590c25-180 145-210 210-210s185 30 210 210" fill="#fff"/>
+  <path d="M370 300c0 75 36 112 80 112s80-37 80-112" fill="#c8ad78" opacity=".18"/>
+  <path d="M350 420c55 45 145 45 200 0" fill="none" stroke="#c8ad78" stroke-width="8"/>
+  <path d="M420 520c20 15 40 15 60 0" fill="none" stroke="#8fa4c4" stroke-width="5"/>
+  <text x="450" y="650" fill="#14243e" font-family="Georgia,serif" font-size="38" text-anchor="middle" letter-spacing="8">TOGETHER FOREVER</text>
+</svg>
