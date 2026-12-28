@@ -12,6 +12,51 @@ function getGuestName() {
   if (name) document.getElementById("guestName").textContent = name.replace(/[<>]/g, "").slice(0, 80);
 }
 
+function isMusicPlaying() {
+  return !music.paused && !music.ended && music.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+}
+
+function syncMusicToggle() {
+  const isPlaying = isMusicPlaying();
+  musicToggle.textContent = isPlaying ? "♫" : "▶";
+}
+
+async function playMusic() {
+  try {
+    await music.play();
+  } catch (error) {
+    if (error.name !== "NotAllowedError") {
+      console.error("Musik undangan tidak dapat diputar.", error);
+    }
+  }
+  syncMusicToggle();
+}
+
+let invitationMusicRequested = false;
+function requestInvitationMusic() {
+  if (!invitationMusicRequested) {
+    invitationMusicRequested = true;
+    if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      music.currentTime = 20;
+    } else {
+      music.addEventListener("loadedmetadata", () => {
+        music.currentTime = 20;
+      }, { once: true });
+    }
+  }
+  if (!isMusicPlaying()) return playMusic();
+}
+
+music.addEventListener("playing", syncMusicToggle);
+music.addEventListener("pause", syncMusicToggle);
+music.addEventListener("waiting", syncMusicToggle);
+music.addEventListener("error", () => {
+  syncMusicToggle();
+  if (music.error) console.error("Musik undangan tidak dapat dimuat.", music.error);
+});
+
+requestInvitationMusic();
+
 document.getElementById("openInvitation").addEventListener("click", async () => {
   opening.classList.add("fade-out");
   setTimeout(() => {
@@ -19,23 +64,14 @@ document.getElementById("openInvitation").addEventListener("click", async () => 
     mainContent.classList.remove("hidden");
     window.scrollTo(0, 0);
   }, 650);
-  // Browser biasanya mengizinkan audio setelah interaksi pengguna.
-  try {
-    music.currentTime = 28;
-    await music.play();
-    musicToggle.textContent = "♫";
-  } catch (error) {
-    musicToggle.textContent = "▶";
-  }
+  await requestInvitationMusic();
 });
 
 musicToggle.addEventListener("click", async () => {
-  if (music.paused) {
-    try { await music.play(); musicToggle.textContent = "♫"; }
-    catch (e) { musicToggle.textContent = "▶"; }
-  } else {
+  if (isMusicPlaying()) {
     music.pause();
-    musicToggle.textContent = "▶";
+  } else {
+    await playMusic();
   }
 });
 
@@ -44,18 +80,22 @@ musicToggle.addEventListener("click", async () => {
 const revealTargets = document.querySelectorAll(
   ".section, .event-card, .person, .gift-card, .timeline article, .footer"
 );
-revealTargets.forEach((element) => element.classList.add("reveal"));
+if (typeof IntersectionObserver === "function") {
+  revealTargets.forEach((element) => element.classList.add("reveal"));
 
-const revealObserver = new IntersectionObserver((entries, observer) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
 
-revealTargets.forEach((element) => revealObserver.observe(element));
+  revealTargets.forEach((element) => revealObserver.observe(element));
+} else {
+  revealTargets.forEach((element) => element.classList.add("is-visible"));
+}
 
 // Countdown menuju waktu akad, 19 Maret 2027 pukul 10.00 WIB (UTC+7).
 const weddingDate = new Date("2027-03-19T10:00:00+07:00").getTime();
@@ -81,9 +121,127 @@ function showStatus(message, isError = false) {
   status.style.color = isError ? "#ffb6a8" : "#d8c18f";
 }
 
-document.getElementById("rsvpForm").addEventListener("submit", async (event) => {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+  if (typeof AbortController !== "function") return fetch(url, options);
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
+const rsvpForm = document.getElementById("rsvpForm");
+const rsvpPicker = document.getElementById("rsvpPicker");
+const rsvpPickerTitle = document.getElementById("rsvpPickerTitle");
+const rsvpPickerOptions = document.getElementById("rsvpPickerOptions");
+const guestbookDialog = document.getElementById("guestbookDialog");
+const guestbookMessages = document.getElementById("guestMessages");
+const guestbookSummary = document.getElementById("guestbookSummary");
+const guestbookCount = document.getElementById("guestbookCount");
+const openGuestbookButton = document.getElementById("openGuestbook");
+const pickerControls = new Map();
+let activePickerTrigger = null;
+
+if (rsvpPicker && typeof rsvpPicker.showModal === "function") {
+  rsvpForm.classList.add("mobile-picker-ready");
+
+  rsvpForm.querySelectorAll(".form-select-field").forEach((field) => {
+    const select = field.querySelector("select");
+    const label = field.querySelector("label");
+    const trigger = field.querySelector(".mobile-picker-trigger");
+    const value = trigger.querySelector(".mobile-picker-value");
+    const labelText = label.textContent.trim();
+
+    const updateTrigger = () => {
+      const selectedOption = select.options[select.selectedIndex];
+      value.textContent = selectedOption.value
+        ? selectedOption.textContent.trim()
+        : "Pilih konfirmasi";
+      trigger.setAttribute("aria-label", `${labelText}: ${value.textContent}`);
+    };
+
+    select.addEventListener("change", updateTrigger);
+    pickerControls.set(select, trigger);
+    updateTrigger();
+
+    trigger.addEventListener("click", () => {
+      activePickerTrigger = trigger;
+      rsvpPicker.classList.toggle("rsvp-picker--attendance", select.name === "attendance");
+      rsvpPicker.classList.toggle("rsvp-picker--guests", select.name === "guests");
+      rsvpPickerTitle.textContent = `Pilih ${labelText.toLowerCase()}`;
+      rsvpPickerOptions.replaceChildren();
+
+      [...select.options].filter((option) => option.value).forEach((option) => {
+        const optionButton = document.createElement("button");
+        optionButton.type = "button";
+        optionButton.className = "rsvp-picker-option";
+        optionButton.textContent = option.textContent.trim();
+        optionButton.setAttribute("aria-pressed", String(option.selected));
+        optionButton.addEventListener("click", () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          rsvpPicker.close();
+        });
+        rsvpPickerOptions.append(optionButton);
+      });
+
+      trigger.setAttribute("aria-expanded", "true");
+      rsvpPicker.showModal();
+      const selectedOption = rsvpPickerOptions.querySelector('[aria-pressed="true"]');
+      (selectedOption || rsvpPickerOptions.querySelector("button")).focus();
+    });
+  });
+
+  rsvpPicker.querySelector("[data-rsvp-picker-close]").addEventListener("click", () => {
+    rsvpPicker.close();
+  });
+
+  rsvpPicker.addEventListener("click", (event) => {
+    if (event.target === rsvpPicker) rsvpPicker.close();
+  });
+
+  rsvpPicker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      rsvpPicker.close();
+    }
+  });
+
+  rsvpPicker.addEventListener("close", () => {
+    if (!activePickerTrigger) return;
+    activePickerTrigger.setAttribute("aria-expanded", "false");
+    activePickerTrigger.focus();
+    activePickerTrigger = null;
+  });
+
+  rsvpForm.addEventListener("reset", () => {
+    window.setTimeout(() => {
+      pickerControls.forEach((trigger, select) => {
+        const selectedOption = select.options[select.selectedIndex];
+        const value = trigger.querySelector(".mobile-picker-value");
+        value.textContent = selectedOption.value
+          ? selectedOption.textContent.trim()
+          : "Pilih konfirmasi";
+        trigger.setAttribute("aria-label", `${select.labels[0].textContent.trim()}: ${value.textContent}`);
+      });
+    }, 0);
+  });
+}
+
+rsvpForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
+  const attendance = form.elements.namedItem("attendance");
+  if (!attendance.value) {
+    showStatus("Pilih konfirmasi kehadiran terlebih dahulu.", true);
+    const attendanceTrigger = pickerControls.get(attendance);
+    (attendanceTrigger || attendance).focus();
+    return;
+  }
+
   const submit = form.querySelector('button[type="submit"]');
   const data = Object.fromEntries(new FormData(form).entries());
   data.action = "submit";
@@ -91,35 +249,60 @@ document.getElementById("rsvpForm").addEventListener("submit", async (event) => 
   showStatus("Mengirim ucapan...");
   try {
     if (SCRIPT_URL.startsWith("PASTE_")) throw new Error("URL Google Apps Script belum dipasang.");
-    const response = await fetch(SCRIPT_URL, {
+    const response = await fetchWithTimeout(SCRIPT_URL, {
       method: "POST",
       body: new URLSearchParams(data)
     });
+    if (!response.ok) throw new Error("Server RSVP sedang bermasalah. Silakan coba lagi.");
     const result = await response.json();
     if (!result.success) throw new Error(result.message || "Pengiriman gagal.");
     showStatus("Terima kasih! Konfirmasi dan ucapan berhasil dikirim.");
     form.reset();
     loadMessages();
   } catch (error) {
-    showStatus(error.message || "Terjadi kesalahan. Coba lagi.", true);
+    const message = error.name === "AbortError"
+      ? "Waktu tunggu habis. Periksa buku tamu sebelum mencoba mengirim ulang."
+      : error.message || "Terjadi kesalahan. Coba lagi.";
+    showStatus(message, true);
   } finally {
     submit.disabled = false;
   }
 });
 
 async function loadMessages() {
-  const container = document.getElementById("guestMessages");
-  if (SCRIPT_URL.startsWith("PASTE_")) return;
+  if (SCRIPT_URL.startsWith("PASTE_")) {
+    guestbookSummary.textContent = "Buku tamu belum diaktifkan.";
+    guestbookCount.textContent = "Jumlah komentar belum tersedia.";
+    guestbookMessages.replaceChildren();
+    const setupState = document.createElement("p");
+    setupState.className = "muted";
+    setupState.textContent = "Buku tamu belum dapat dimuat.";
+    guestbookMessages.append(setupState);
+    return;
+  }
   try {
-    const response = await fetch(`${SCRIPT_URL}?action=list`);
+    const response = await fetchWithTimeout(`${SCRIPT_URL}?action=list`);
+    if (!response.ok) throw new Error(`Server buku tamu merespons ${response.status}.`);
     const result = await response.json();
-    if (!result.success || !Array.isArray(result.messages)) return;
-    container.replaceChildren();
+    if (!result.success || !Array.isArray(result.messages)) {
+      throw new Error("Respons buku tamu tidak valid.");
+    }
+    guestbookMessages.replaceChildren();
+    guestbookCount.textContent = result.messages.length >= 100
+      ? "100 komentar terbaru"
+      : `${result.messages.length} komentar`;
     if (result.messages.length === 0) {
-      container.innerHTML = '<p class="muted">Belum ada ucapan. Jadilah yang pertama mengirim doa.</p>';
+      guestbookSummary.textContent = "Belum ada ucapan. Jadilah yang pertama mengirim doa.";
+      const emptyState = document.createElement("p");
+      emptyState.className = "muted";
+      emptyState.textContent = "Belum ada ucapan. Jadilah yang pertama mengirim doa.";
+      guestbookMessages.append(emptyState);
       return;
     }
-    result.messages.slice(0, 30).reverse().forEach(item => {
+    guestbookSummary.textContent = result.messages.length >= 100
+      ? "Menampilkan maksimal 100 ucapan terbaru."
+      : "Ucapan dan doa yang dibagikan para tamu.";
+    result.messages.slice().reverse().forEach(item => {
       const article = document.createElement("article");
       article.className = "guest-message";
       const name = document.createElement("strong");
@@ -129,12 +312,56 @@ async function loadMessages() {
       const message = document.createElement("p");
       message.textContent = item.message || "";
       article.append(name, attendance, message);
-      container.append(article);
+      guestbookMessages.append(article);
     });
   } catch (error) {
     console.warn("Ucapan belum dapat dimuat:", error);
+    guestbookSummary.textContent = "Ucapan belum dapat dimuat. Periksa koneksi.";
+    guestbookCount.textContent = "Jumlah komentar tidak tersedia.";
+    const errorState = document.createElement("p");
+    errorState.className = "muted";
+    errorState.textContent = error.name === "AbortError"
+      ? "Waktu tunggu habis saat memuat ucapan. Muat ulang halaman untuk mencoba lagi."
+      : "Ucapan belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.";
+    guestbookMessages.replaceChildren(errorState);
   }
 }
+
+function closeGuestbook() {
+  if (typeof guestbookDialog.close === "function" && guestbookDialog.open) {
+    guestbookDialog.close();
+    return;
+  }
+  guestbookDialog.removeAttribute("open");
+  openGuestbookButton.setAttribute("aria-expanded", "false");
+  openGuestbookButton.focus();
+}
+
+openGuestbookButton.addEventListener("click", () => {
+  if (typeof guestbookDialog.showModal === "function") {
+    guestbookDialog.showModal();
+  } else {
+    guestbookDialog.setAttribute("open", "");
+  }
+  openGuestbookButton.setAttribute("aria-expanded", "true");
+  guestbookMessages.scrollTop = 0;
+  guestbookMessages.focus();
+});
+
+document.getElementById("closeGuestbook").addEventListener("click", closeGuestbook);
+guestbookDialog.addEventListener("click", (event) => {
+  if (event.target === guestbookDialog) closeGuestbook();
+});
+guestbookDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeGuestbook();
+  }
+});
+guestbookDialog.addEventListener("close", () => {
+  openGuestbookButton.setAttribute("aria-expanded", "false");
+  openGuestbookButton.focus();
+});
 
 document.querySelectorAll(".copy-account").forEach(button => {
   button.addEventListener("click", async () => {
@@ -190,26 +417,28 @@ shareInvitation.addEventListener("click", async () => {
 
 const navLinks = [...document.querySelectorAll(".nav-links a")];
 const observedSections = [...document.querySelectorAll("main section[id]")];
-const navObserver = new IntersectionObserver((entries) => {
-  const visible = entries
-    .filter(entry => entry.isIntersecting)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-  if (!visible) return;
-  navLinks.forEach(link => {
-    link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
-  });
-}, { rootMargin: "-25% 0px -65%", threshold: [0.01, 0.2, 0.5] });
-observedSections.forEach(section => navObserver.observe(section));
+if (typeof IntersectionObserver === "function") {
+  const navObserver = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    navLinks.forEach(link => {
+      link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+    });
+  }, { rootMargin: "-25% 0px -65%", threshold: [0.01, 0.2, 0.5] });
+  observedSections.forEach(section => navObserver.observe(section));
+}
 
 const copyAddress = document.getElementById("copyAddress");
 if (copyAddress) {
   copyAddress.addEventListener("click", async () => {
-    const address = "Jorong Jambu Lipo, Nagari Lubuk Tarok, Kecamatan Lubuk Tarok, Kabupaten Sijunjung, Sumatera Barat.";
+    const locationLink = "https://maps.app.goo.gl/uu6RKF1B4vPg8Bya6?g_st=aw";
     try {
-      await navigator.clipboard.writeText(address);
-      copyAddress.textContent = "Alamat berhasil disalin";
+      await navigator.clipboard.writeText(locationLink);
+      copyAddress.textContent = "Link lokasi berhasil disalin";
     } catch (error) {
-      copyAddress.textContent = "Gagal menyalin alamat";
+      copyAddress.textContent = "Gagal menyalin link lokasi";
     }
   });
 }

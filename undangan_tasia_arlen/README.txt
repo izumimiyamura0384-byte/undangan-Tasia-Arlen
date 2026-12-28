@@ -27,14 +27,12 @@ B. DEPLOY GOOGLE APPS SCRIPT
 8. Jika mengubah Code.gs sesudah deployment, pilih Deploy > Manage deployments, edit deployment, lalu terbitkan versi baru.
 
 C. MENAMBAHKAN FOTO DAN MUSIK
-- Aset SVG saat ini adalah ilustrasi sementara: couple-cover.svg, couple-cartoon.svg, bride.svg, groom.svg, dan closing.svg.
-- Foto asli dapat menggantikan ilustrasi dengan memperbarui path aset di style.css.
+- Foto pasangan, karikatur, foto mempelai, dan background penutup tersedia di folder assets.
+- couple-cover-bw.jpg dan couple-cover-color.jpg digunakan untuk transisi opening hitam-putih ke warna.
 - Simpan file musik yang Anda miliki atau berhak gunakan sebagai assets/music.mp3.
-- Audio disetel mulai dari detik 00:28 setelah tamu menekan tombol "Buka Undangan". Browser umumnya memblokir autoplay bersuara sebelum ada interaksi pengguna, sehingga musik tidak dapat dijamin mulai otomatis hanya dengan membuka link.
+- Audio mencoba berputar otomatis saat link dibuka. Jika browser memblokir autoplay bersuara, musik mulai saat tamu menekan tombol "Buka Undangan". Tombol musik dapat digunakan untuk jeda atau memutar kembali.
 
 D. DATA YANG MASIH HARUS DILENGKAPI
-- Foto asli pasangan untuk sampul dan penutup, foto masing-masing mempelai, dan karikatur pasangan.
-- File musik yang boleh digunakan.
 - RSVP memerlukan deployment Apps Script yang dapat diakses tamu; pastikan versi ter-deploy memakai Code.gs terbaru.
 
 E. MENJALANKAN WEBSITE
