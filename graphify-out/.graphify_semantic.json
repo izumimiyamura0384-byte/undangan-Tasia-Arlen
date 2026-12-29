@@ -1,0 +1,649 @@
+{
+  "nodes": [
+    {
+      "id": "index_html",
+      "label": "index.html (root)",
+      "file_type": "document",
+      "source_file": "index.html",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "sub_index_html",
+      "label": "undangan_tasia_arlen/index.html (duplicate copy)",
+      "file_type": "document",
+      "source_file": "undangan_tasia_arlen/index.html",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "readme_txt",
+      "label": "README.txt",
+      "file_type": "document",
+      "source_file": "README.txt",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "code_gs",
+      "label": "Code.gs (Google Apps Script RSVP backend)",
+      "file_type": "code",
+      "source_file": "Code.gs",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "bg_music_mp3",
+      "label": "assets/music.mp3",
+      "file_type": "asset",
+      "source_file": "assets/music.mp3",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "style_css_file",
+      "label": "style.css",
+      "file_type": "code",
+      "source_file": "style.css",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "script_js_file",
+      "label": "script.js",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "launch_json_file",
+      "label": ".vscode/launch.json",
+      "file_type": "code",
+      "source_file": ".vscode/launch.json",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "tasks_json_file",
+      "label": ".vscode/tasks.json",
+      "file_type": "code",
+      "source_file": ".vscode/tasks.json",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "taruh_foto_txt",
+      "label": "assets/TARUH_FOTO_DI_SINI.txt",
+      "file_type": "document",
+      "source_file": "assets/TARUH_FOTO_DI_SINI.txt",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_bride_jpg",
+      "label": "assets/bride.jpg",
+      "file_type": "image",
+      "source_file": "assets/bride.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_bride_svg",
+      "label": "assets/bride.svg",
+      "file_type": "image",
+      "source_file": "assets/bride.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_closing_jpg",
+      "label": "assets/closing.jpg",
+      "file_type": "image",
+      "source_file": "assets/closing.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_closing_svg",
+      "label": "assets/closing.svg",
+      "file_type": "image",
+      "source_file": "assets/closing.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_cartoon_png",
+      "label": "assets/couple-cartoon.png",
+      "file_type": "image",
+      "source_file": "assets/couple-cartoon.png",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_cartoon_svg",
+      "label": "assets/couple-cartoon.svg",
+      "file_type": "image",
+      "source_file": "assets/couple-cartoon.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_cover_bw_jpg",
+      "label": "assets/couple-cover-bw.jpg",
+      "file_type": "image",
+      "source_file": "assets/couple-cover-bw.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_cover_color_jpg",
+      "label": "assets/couple-cover-color.jpg",
+      "file_type": "image",
+      "source_file": "assets/couple-cover-color.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_cover_svg",
+      "label": "assets/couple-cover.svg",
+      "file_type": "image",
+      "source_file": "assets/couple-cover.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_couple_photo_jpg",
+      "label": "assets/couple-photo.jpg",
+      "file_type": "image",
+      "source_file": "assets/couple-photo.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_groom_jpg",
+      "label": "assets/groom.jpg",
+      "file_type": "image",
+      "source_file": "assets/groom.jpg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_groom_svg",
+      "label": "assets/groom.svg",
+      "file_type": "image",
+      "source_file": "assets/groom.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_navy_floral_corner_svg",
+      "label": "assets/navy-floral-corner.svg",
+      "file_type": "image",
+      "source_file": "assets/navy-floral-corner.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    },
+    {
+      "id": "asset_assets_navy_floral_pattern_svg",
+      "label": "assets/navy-floral-pattern.svg",
+      "file_type": "image",
+      "source_file": "assets/navy-floral-pattern.svg",
+      "source_location": "L1",
+      "_origin": "semantic"
+    }
+  ],
+  "edges": [
+    {
+      "source": "index_html",
+      "target": "style_css_file",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "index.html",
+      "_origin": "semantic"
+    },
+    {
+      "source": "index_html",
+      "target": "script_js_file",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "index.html",
+      "_origin": "semantic"
+    },
+    {
+      "source": "index_html",
+      "target": "bg_music_mp3",
+      "relation": "uses_media",
+      "confidence": "EXTRACTED",
+      "source_file": "index.html",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "code_gs",
+      "relation": "calls_api",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "bg_music_mp3",
+      "relation": "controls_playback",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "launch_json_file",
+      "target": "index_html",
+      "relation": "launches",
+      "confidence": "EXTRACTED",
+      "source_file": ".vscode/launch.json",
+      "_origin": "semantic"
+    },
+    {
+      "source": "tasks_json_file",
+      "target": "index_html",
+      "relation": "launches",
+      "confidence": "EXTRACTED",
+      "source_file": ".vscode/tasks.json",
+      "_origin": "semantic"
+    },
+    {
+      "source": "readme_txt",
+      "target": "index_html",
+      "relation": "documents",
+      "confidence": "EXTRACTED",
+      "source_file": "README.txt",
+      "_origin": "semantic"
+    },
+    {
+      "source": "readme_txt",
+      "target": "code_gs",
+      "relation": "documents",
+      "confidence": "EXTRACTED",
+      "source_file": "README.txt",
+      "_origin": "semantic"
+    },
+    {
+      "source": "readme_txt",
+      "target": "style_css_file",
+      "relation": "documents",
+      "confidence": "EXTRACTED",
+      "source_file": "README.txt",
+      "_origin": "semantic"
+    },
+    {
+      "source": "readme_txt",
+      "target": "script_js_file",
+      "relation": "documents",
+      "confidence": "EXTRACTED",
+      "source_file": "README.txt",
+      "_origin": "semantic"
+    },
+    {
+      "source": "sub_index_html",
+      "target": "index_html",
+      "relation": "duplicate_of",
+      "confidence": "EXTRACTED",
+      "source_file": "undangan_tasia_arlen/index.html",
+      "_origin": "semantic"
+    },
+    {
+      "source": "taruh_foto_txt",
+      "target": "style_css_file",
+      "relation": "documents_assets_for",
+      "confidence": "INFERRED",
+      "source_file": "assets/TARUH_FOTO_DI_SINI.txt",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_bride_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_closing_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_couple_cover_bw_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_couple_cover_color_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_couple_photo_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_groom_jpg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_navy_floral_corner_svg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "style_css_file",
+      "target": "asset_assets_navy_floral_pattern_svg",
+      "relation": "uses_background",
+      "confidence": "EXTRACTED",
+      "source_file": "style.css",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_opening",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_maincontent",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_music",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_musictoggle",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_getguestname",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_ismusicplaying",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_syncmusictoggle",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_seektomusicstart",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_playmusic",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_requestinvitationmusic",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_revealtargets",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_weddingdate",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_updatecountdown",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_showstatus",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_fetchwithtimeout",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_rsvpform",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_rsvppicker",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_rsvppickertitle",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_rsvppickeroptions",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_guestbookdialog",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_guestbookmessages",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_guestbooksummary",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_guestbookcount",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_openguestbookbutton",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_pickercontrols",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_loadmessages",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_closeguestbook",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_scrollprogress",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_backtotop",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_shareinvitation",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_sharestatus",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_navlinks",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_observedsections",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    },
+    {
+      "source": "script_js_file",
+      "target": "script_copyaddress",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "_origin": "semantic"
+    }
+  ],
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

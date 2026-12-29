@@ -7,7 +7,7 @@
             "command": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
             "args": [
                 "--new-window",
-                "${workspaceFolder}\\undangan_tasia_arlen\\index.html"
+                "${workspaceFolder}\\index.html"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -23,7 +23,7 @@
                 "--new-window",
                 "--no-first-run",
                 "--user-data-dir=${env:TEMP}\\tasia-arlen-chrome-preview",
-                "${workspaceFolder}\\undangan_tasia_arlen\\index.html"
+                "${workspaceFolder}\\index.html"
             ],
             "group": {
                 "kind": "build",

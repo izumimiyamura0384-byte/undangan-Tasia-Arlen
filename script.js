@@ -18,35 +18,76 @@ function isMusicPlaying() {
 
 function syncMusicToggle() {
   const isPlaying = isMusicPlaying();
-  musicToggle.textContent = isPlaying ? "♫" : "▶";
+  musicToggle.classList.toggle("is-playing", isPlaying);
+  musicToggle.setAttribute("aria-pressed", String(isPlaying));
+  musicToggle.setAttribute("aria-label", isPlaying ? "Jeda musik" : "Putar musik");
+}
+
+const MUSIC_START_TIME = 20;
+let musicStarted = false;
+
+function seekToMusicStart() {
+  const applySeek = () => {
+    if (Number.isFinite(music.duration) && music.duration > MUSIC_START_TIME) {
+      music.currentTime = MUSIC_START_TIME;
+    }
+  };
+  if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
+    applySeek();
+  } else {
+    music.addEventListener("loadedmetadata", applySeek, { once: true });
+  }
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      // Fall back to execCommand for restricted webviews / file://.
+    }
+  }
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.cssText = "position:fixed;left:-9999px;opacity:0";
+  document.body.append(helper);
+  helper.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } finally {
+    helper.remove();
+  }
+  return ok;
 }
 
 async function playMusic() {
+  // Some browsers ignore seeking before the first user-initiated play.
+  if (!musicStarted && music.currentTime < MUSIC_START_TIME) {
+    seekToMusicStart();
+  }
   try {
     await music.play();
+    musicStarted = true;
+    if (music.currentTime < MUSIC_START_TIME) seekToMusicStart();
   } catch (error) {
-    if (error.name !== "NotAllowedError") {
+    if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
       console.error("Musik undangan tidak dapat diputar.", error);
     }
   }
   syncMusicToggle();
 }
 
-let invitationMusicRequested = false;
 function requestInvitationMusic() {
-  if (!invitationMusicRequested) {
-    invitationMusicRequested = true;
-    if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
-      music.currentTime = 20;
-    } else {
-      music.addEventListener("loadedmetadata", () => {
-        music.currentTime = 20;
-      }, { once: true });
-    }
-  }
   if (!isMusicPlaying()) return playMusic();
 }
 
+music.addEventListener("ended", () => {
+  seekToMusicStart();
+  playMusic();
+});
 music.addEventListener("playing", syncMusicToggle);
 music.addEventListener("pause", syncMusicToggle);
 music.addEventListener("waiting", syncMusicToggle);
@@ -55,14 +96,62 @@ music.addEventListener("error", () => {
   if (music.error) console.error("Musik undangan tidak dapat dimuat.", music.error);
 });
 
+seekToMusicStart();
 requestInvitationMusic();
 
+// Unlock audio on the first tap, click, or keypress anywhere on the opening screen.
+const unlockMusicOnGesture = (event) => {
+  if (musicToggle.contains(event.target)) return;
+  document.removeEventListener("pointerdown", unlockMusicOnGesture);
+  document.removeEventListener("keydown", unlockMusicOnGesture);
+  if (!isMusicPlaying()) requestInvitationMusic();
+};
+document.addEventListener("pointerdown", unlockMusicOnGesture);
+document.addEventListener("keydown", unlockMusicOnGesture);
+
+const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ambientPetals = document.getElementById("ambientPetals");
+if (ambientPetals && !prefersReducedMotion) {
+  for (let i = 0; i < 12; i++) {
+    const petal = document.createElement("span");
+    petal.className = i % 3 === 0 ? "ambient-sparkle" : "ambient-petal";
+    petal.style.left = `${(i * 8.3 + (i % 2) * 3.5) % 100}%`;
+    petal.style.animationDuration = `${11 + (i % 5) * 2.4}s`;
+    petal.style.animationDelay = `${-(i * 1.7)}s`;
+    petal.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10)}px`);
+    ambientPetals.append(petal);
+  }
+}
+
+function spawnOpenBurst() {
+  if (prefersReducedMotion) return;
+  const burst = document.createElement("div");
+  burst.className = "open-burst";
+  burst.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
+    const distance = 110 + Math.random() * 210;
+    p.className = i % 2 === 0 ? "burst-petal" : "burst-sparkle";
+    p.style.setProperty("--tx", `${Math.cos(angle) * distance}px`);
+    p.style.setProperty("--ty", `${Math.sin(angle) * distance - 40}px`);
+    p.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
+    p.style.animationDelay = `${Math.random() * 0.12}s`;
+    p.style.animationDuration = `${1.05 + Math.random() * 0.55}s`;
+    burst.append(p);
+  }
+  document.body.append(burst);
+  window.setTimeout(() => burst.remove(), 1750);
+}
+
 document.getElementById("openInvitation").addEventListener("click", async () => {
+  spawnOpenBurst();
   opening.classList.add("fade-out");
   setTimeout(() => {
     opening.classList.add("hidden");
     mainContent.classList.remove("hidden");
     window.scrollTo(0, 0);
+    mainContent.querySelector(".skip-link").focus({ preventScroll: true });
   }, 650);
   await requestInvitationMusic();
 });
@@ -225,7 +314,8 @@ if (rsvpPicker && typeof rsvpPicker.showModal === "function") {
         value.textContent = selectedOption.value
           ? selectedOption.textContent.trim()
           : "Pilih konfirmasi";
-        trigger.setAttribute("aria-label", `${select.labels[0].textContent.trim()}: ${value.textContent}`);
+        const labelText = select.labels && select.labels[0] ? select.labels[0].textContent.trim() : select.name;
+        trigger.setAttribute("aria-label", `${labelText}: ${value.textContent}`);
       });
     }, 0);
   });
@@ -365,13 +455,10 @@ guestbookDialog.addEventListener("close", () => {
 
 document.querySelectorAll(".copy-account").forEach(button => {
   button.addEventListener("click", async () => {
-    const account = document.getElementById(button.dataset.accountId).textContent.trim();
-    try {
-      await navigator.clipboard.writeText(account);
-      button.textContent = "Berhasil disalin";
-    } catch (error) {
-      button.textContent = "Gagal menyalin";
-    }
+    const accountEl = document.getElementById(button.dataset.accountId);
+    if (!accountEl) return;
+    const copied = await copyText(accountEl.textContent.trim());
+    button.textContent = copied ? "Berhasil disalin" : "Gagal menyalin";
   });
 });
 
@@ -405,8 +492,10 @@ shareInvitation.addEventListener("click", async () => {
     if (navigator.share) {
       await navigator.share(shareData);
     } else {
-      await navigator.clipboard.writeText(shareData.url);
-      shareStatus.textContent = "Tautan undangan berhasil disalin.";
+      const copied = await copyText(shareData.url);
+      shareStatus.textContent = copied
+        ? "Tautan undangan berhasil disalin."
+        : "Tautan tidak dapat dibagikan. Coba salin alamat halaman.";
     }
   } catch (error) {
     if (error.name !== "AbortError") {
@@ -434,11 +523,7 @@ const copyAddress = document.getElementById("copyAddress");
 if (copyAddress) {
   copyAddress.addEventListener("click", async () => {
     const locationLink = "https://maps.app.goo.gl/uu6RKF1B4vPg8Bya6?g_st=aw";
-    try {
-      await navigator.clipboard.writeText(locationLink);
-      copyAddress.textContent = "Link lokasi berhasil disalin";
-    } catch (error) {
-      copyAddress.textContent = "Gagal menyalin link lokasi";
-    }
+    const copied = await copyText(locationLink);
+    copyAddress.textContent = copied ? "Link lokasi berhasil disalin" : "Gagal menyalin link lokasi";
   });
 }
