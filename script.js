@@ -1,10 +1,15 @@
 // Ganti URL ini dengan URL Web App Google Apps Script setelah deployment.
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzV1yp4-CwwnR2TMTJIWW8pen3ajseEjdXlljpLpYOWF3K0pKnIKdH5vhQopjTkzDxJfA/exec";
+const MUSIC_START_TIME = 20;
 
 const opening = document.getElementById("opening");
 const mainContent = document.getElementById("mainContent");
+const openingPetals = document.getElementById("openingPetals");
 const music = document.getElementById("bgMusic");
 const musicToggle = document.getElementById("musicToggle");
+const openInvitationButton = document.getElementById("openInvitation");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const OPENING_EXIT_DURATION = 900;
 
 function getGuestName() {
   const params = new URLSearchParams(window.location.search);
@@ -18,76 +23,44 @@ function isMusicPlaying() {
 
 function syncMusicToggle() {
   const isPlaying = isMusicPlaying();
-  musicToggle.classList.toggle("is-playing", isPlaying);
-  musicToggle.setAttribute("aria-pressed", String(isPlaying));
-  musicToggle.setAttribute("aria-label", isPlaying ? "Jeda musik" : "Putar musik");
-}
-
-const MUSIC_START_TIME = 20;
-let musicStarted = false;
-
-function seekToMusicStart() {
-  const applySeek = () => {
-    if (Number.isFinite(music.duration) && music.duration > MUSIC_START_TIME) {
-      music.currentTime = MUSIC_START_TIME;
-    }
-  };
-  if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
-    applySeek();
-  } else {
-    music.addEventListener("loadedmetadata", applySeek, { once: true });
-  }
-}
-
-async function copyText(text) {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (_) {
-      // Fall back to execCommand for restricted webviews / file://.
-    }
-  }
-  const helper = document.createElement("textarea");
-  helper.value = text;
-  helper.setAttribute("readonly", "");
-  helper.style.cssText = "position:fixed;left:-9999px;opacity:0";
-  document.body.append(helper);
-  helper.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } finally {
-    helper.remove();
-  }
-  return ok;
+  musicToggle.textContent = isPlaying ? "♫" : "▶";
 }
 
 async function playMusic() {
-  // Some browsers ignore seeking before the first user-initiated play.
-  if (!musicStarted && music.currentTime < MUSIC_START_TIME) {
-    seekToMusicStart();
-  }
   try {
     await music.play();
-    musicStarted = true;
-    if (music.currentTime < MUSIC_START_TIME) seekToMusicStart();
   } catch (error) {
-    if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+    if (error.name !== "NotAllowedError") {
       console.error("Musik undangan tidak dapat diputar.", error);
     }
   }
   syncMusicToggle();
 }
 
+function seekMusicToInvitationStart() {
+  if (!Number.isFinite(music.duration) || music.duration <= MUSIC_START_TIME) {
+    console.error("Durasi musik tidak cukup untuk mulai dari detik 20.");
+    return false;
+  }
+  music.currentTime = MUSIC_START_TIME;
+  return true;
+}
+
+let invitationMusicRequested = false;
 function requestInvitationMusic() {
+  if (!invitationMusicRequested) {
+    invitationMusicRequested = true;
+    if (music.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      if (!seekMusicToInvitationStart()) return;
+    } else {
+      music.addEventListener("loadedmetadata", () => {
+        if (!seekMusicToInvitationStart()) music.pause();
+      }, { once: true });
+    }
+  }
   if (!isMusicPlaying()) return playMusic();
 }
 
-music.addEventListener("ended", () => {
-  seekToMusicStart();
-  playMusic();
-});
 music.addEventListener("playing", syncMusicToggle);
 music.addEventListener("pause", syncMusicToggle);
 music.addEventListener("waiting", syncMusicToggle);
@@ -96,65 +69,72 @@ music.addEventListener("error", () => {
   if (music.error) console.error("Musik undangan tidak dapat dimuat.", music.error);
 });
 
-seekToMusicStart();
+document.addEventListener("pointerdown", requestInvitationMusic, { once: true });
+document.addEventListener("keydown", requestInvitationMusic, { once: true });
 requestInvitationMusic();
 
-// Unlock audio on the first tap, click, or keypress anywhere on the opening screen.
-const unlockMusicOnGesture = (event) => {
-  if (musicToggle.contains(event.target)) return;
-  document.removeEventListener("pointerdown", unlockMusicOnGesture);
-  document.removeEventListener("keydown", unlockMusicOnGesture);
-  if (!isMusicPlaying()) requestInvitationMusic();
-};
-document.addEventListener("pointerdown", unlockMusicOnGesture);
-document.addEventListener("keydown", unlockMusicOnGesture);
+let invitationOpening = false;
+function createAmbientPetals() {
+  if (prefersReducedMotion) return;
 
-const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ambientPetals = document.getElementById("ambientPetals");
-if (ambientPetals && !prefersReducedMotion) {
-  for (let i = 0; i < 12; i++) {
+  for (let index = 0; index < 12; index += 1) {
     const petal = document.createElement("span");
-    petal.className = i % 3 === 0 ? "ambient-sparkle" : "ambient-petal";
-    petal.style.left = `${(i * 8.3 + (i % 2) * 3.5) % 100}%`;
-    petal.style.animationDuration = `${11 + (i % 5) * 2.4}s`;
-    petal.style.animationDelay = `${-(i * 1.7)}s`;
-    petal.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10)}px`);
-    ambientPetals.append(petal);
+    petal.className = index % 3 === 0 ? "ambient-sparkle" : "ambient-petal";
+    petal.style.left = `${(index * 8.3 + (index % 2) * 3.5) % 100}%`;
+    petal.style.animationDuration = `${11 + (index % 5) * 2.4}s`;
+    petal.style.animationDelay = `${-(index * 1.7)}s`;
+    petal.style.setProperty("--drift", `${(index % 2 === 0 ? 1 : -1) * (18 + (index % 4) * 10)}px`);
+    openingPetals.append(petal);
   }
 }
 
-function spawnOpenBurst() {
+function spawnOpeningBurst() {
   if (prefersReducedMotion) return;
+
   const burst = document.createElement("div");
-  burst.className = "open-burst";
+  burst.className = "opening-burst";
   burst.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 36; i++) {
-    const p = document.createElement("span");
-    const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.25;
+  for (let index = 0; index < 36; index += 1) {
+    const particle = document.createElement("span");
+    const angle = (Math.PI * 2 * index) / 36 + (Math.random() - 0.5) * 0.25;
     const distance = 110 + Math.random() * 210;
-    p.className = i % 2 === 0 ? "burst-petal" : "burst-sparkle";
-    p.style.setProperty("--tx", `${Math.cos(angle) * distance}px`);
-    p.style.setProperty("--ty", `${Math.sin(angle) * distance - 40}px`);
-    p.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
-    p.style.animationDelay = `${Math.random() * 0.12}s`;
-    p.style.animationDuration = `${1.05 + Math.random() * 0.55}s`;
-    burst.append(p);
+    particle.className = index % 2 === 0 ? "burst-petal" : "burst-sparkle";
+    particle.style.setProperty("--tx", `${Math.cos(angle) * distance}px`);
+    particle.style.setProperty("--ty", `${Math.sin(angle) * distance - 40}px`);
+    particle.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
+    particle.style.setProperty("--burst-delay", `${Math.random() * 0.12}s`);
+    particle.style.setProperty("--burst-duration", `${1.05 + Math.random() * 0.55}s`);
+    burst.append(particle);
   }
   document.body.append(burst);
   window.setTimeout(() => burst.remove(), 1750);
 }
+createAmbientPetals();
 
-document.getElementById("openInvitation").addEventListener("click", async () => {
-  spawnOpenBurst();
-  opening.classList.add("fade-out");
-  setTimeout(() => {
+async function openInvitation() {
+  if (invitationOpening) return;
+  invitationOpening = true;
+  spawnOpeningBurst();
+  openInvitationButton.disabled = true;
+  opening.classList.add("is-exiting");
+  mainContent.classList.remove("hidden");
+
+  const finishOpening = () => {
     opening.classList.add("hidden");
-    mainContent.classList.remove("hidden");
+    opening.classList.remove("is-exiting");
+    mainContent.classList.remove("is-revealing");
     window.scrollTo(0, 0);
-    mainContent.querySelector(".skip-link").focus({ preventScroll: true });
-  }, 650);
+  };
+  if (prefersReducedMotion) {
+    finishOpening();
+  } else {
+    mainContent.classList.add("is-revealing");
+    window.setTimeout(finishOpening, OPENING_EXIT_DURATION);
+  }
   await requestInvitationMusic();
-});
+}
+
+openInvitationButton.addEventListener("click", openInvitation);
 
 musicToggle.addEventListener("click", async () => {
   if (isMusicPlaying()) {
@@ -314,8 +294,7 @@ if (rsvpPicker && typeof rsvpPicker.showModal === "function") {
         value.textContent = selectedOption.value
           ? selectedOption.textContent.trim()
           : "Pilih konfirmasi";
-        const labelText = select.labels && select.labels[0] ? select.labels[0].textContent.trim() : select.name;
-        trigger.setAttribute("aria-label", `${labelText}: ${value.textContent}`);
+        trigger.setAttribute("aria-label", `${select.labels[0].textContent.trim()}: ${value.textContent}`);
       });
     }, 0);
   });
@@ -455,10 +434,13 @@ guestbookDialog.addEventListener("close", () => {
 
 document.querySelectorAll(".copy-account").forEach(button => {
   button.addEventListener("click", async () => {
-    const accountEl = document.getElementById(button.dataset.accountId);
-    if (!accountEl) return;
-    const copied = await copyText(accountEl.textContent.trim());
-    button.textContent = copied ? "Berhasil disalin" : "Gagal menyalin";
+    const account = document.getElementById(button.dataset.accountId).textContent.trim();
+    try {
+      await navigator.clipboard.writeText(account);
+      button.textContent = "Berhasil disalin";
+    } catch (error) {
+      button.textContent = "Gagal menyalin";
+    }
   });
 });
 
@@ -492,10 +474,8 @@ shareInvitation.addEventListener("click", async () => {
     if (navigator.share) {
       await navigator.share(shareData);
     } else {
-      const copied = await copyText(shareData.url);
-      shareStatus.textContent = copied
-        ? "Tautan undangan berhasil disalin."
-        : "Tautan tidak dapat dibagikan. Coba salin alamat halaman.";
+      await navigator.clipboard.writeText(shareData.url);
+      shareStatus.textContent = "Tautan undangan berhasil disalin.";
     }
   } catch (error) {
     if (error.name !== "AbortError") {
@@ -523,7 +503,11 @@ const copyAddress = document.getElementById("copyAddress");
 if (copyAddress) {
   copyAddress.addEventListener("click", async () => {
     const locationLink = "https://maps.app.goo.gl/uu6RKF1B4vPg8Bya6?g_st=aw";
-    const copied = await copyText(locationLink);
-    copyAddress.textContent = copied ? "Link lokasi berhasil disalin" : "Gagal menyalin link lokasi";
+    try {
+      await navigator.clipboard.writeText(locationLink);
+      copyAddress.textContent = "Link lokasi berhasil disalin";
+    } catch (error) {
+      copyAddress.textContent = "Gagal menyalin link lokasi";
+    }
   });
 }
